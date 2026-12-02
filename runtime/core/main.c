@@ -103,11 +103,11 @@ static void lang_dirs_init(const char *argv0, const char *tr_dir)
     if (tr_dir) snprintf(g_dirs[g_nd++], 1200, "%s", tr_dir);
     snprintf(g_dirs[g_nd++], 1200, "translations");
     if (exedir[0]) snprintf(g_dirs[g_nd++], 1200, "%s", exedir);
-    { const char *ov = getenv("GOLGO13_DATA"); snprintf(g_dirs[g_nd++], 1200, "%s%stranslations", ov ? ov : plat_pref_dir(), ov ? "/" : ""); }
+    { const char *ov = plat_data_override(); snprintf(g_dirs[g_nd++], 1200, "%s%stranslations", ov ? ov : plat_pref_dir(), ov ? "/" : ""); }
     if (g_gameid[0] && strcmp(g_gameid, "golgo13"))         /* other games keep their translations in a sub-folder named after the game id */
         for (int i = 0; i < g_nd; i++) { size_t k = strlen(g_dirs[i]); snprintf(g_dirs[i] + k, sizeof g_dirs[i] - k, "/%s", g_gameid); }
     for (int i = 0; i < g_nd; i++) g_dirp[i] = g_dirs[i];
-    { const char *ov = getenv("GOLGO13_DATA"); snprintf(g_settings, sizeof g_settings, "%s%ssettings.ini", ov ? ov : plat_pref_dir(), ov ? "/" : ""); }
+    { const char *ov = plat_data_override(); snprintf(g_settings, sizeof g_settings, "%s%ssettings.ini", ov ? ov : plat_pref_dir(), ov ? "/" : ""); }
 }
 static int g_opts_ready;
 static void opts_init_once(void) { if (!g_opts_ready) { g_opts_ready = 1; options_init(g_settings); } }
@@ -166,7 +166,7 @@ static const char *language_menu(void)
 }
 
 /* ---- game selector: every known game is listed; availability = ROMs found in the data folder / ./roms (folder or zip) ---- */
-static void lastgame_path(char *out, size_t n) { const char *ov = getenv("GOLGO13_DATA"); snprintf(out, n, "%s%slastgame.txt", ov ? ov : plat_pref_dir(), ov ? "/" : ""); }
+static void lastgame_path(char *out, size_t n) { const char *ov = plat_data_override(); snprintf(out, n, "%s%slastgame.txt", ov ? ov : plat_pref_dir(), ov ? "/" : ""); }
 static int game_menu(const char *userroms)
 {
     int n = games_count(), sel = 0, prev_up = 1, prev_down = 1; plat_input_t in; char msg[300] = "", st_path[8][1100]; int st[8];
@@ -396,7 +396,7 @@ int main(int argc, char **argv)
     if (menu_shots_dir) {                                            /* tooling: one picture per menu page, no window */
         lang_dirs_init(argc > 0 ? argv[0] : NULL, tr_dir); opts_init_once(); strcpy(g_opt_lang, lang && *lang ? lang : g_opt_lang);
         char exedir[1100] = ""; if (argc > 0) { snprintf(exedir, sizeof exedir, "%s", argv[0]); char *sl = strrchr(exedir, 47), *bs = strrchr(exedir, 92); if (bs > sl) sl = bs; if (sl) *sl = 0; }
-        char ur[1200]; { const char *ov = getenv("GOLGO13_DATA"); snprintf(ur, sizeof ur, "%s%sroms", ov ? ov : "", ov ? "/" : "./"); }
+        char ur[1200]; { const char *ov = plat_data_override(); snprintf(ur, sizeof ur, "%s%sroms", ov ? ov : "", ov ? "/" : "./"); }
         menu_init(exedir, ""); if (!menu_available()) { fprintf(stderr, "menu fonts missing (run tools/ui/bake_font.py)\n"); return 1; }
         menu_ctx_fill(); { const char *e = getenv("GOLGO13_UIROMS"); if (e) menu_set_roms_dir(e); } return menu_shots(menu_shots_dir, &g_mctx, ur);
     }
@@ -413,12 +413,12 @@ int main(int argc, char **argv)
           snprintf(shown, sizeof shown, "%s", have_cwd ? "roms" : d1); if (!have_cwd) fs_mkdir_p(d1);
           char full[1300]; fs_abs_path(shown, full, sizeof full); menu_set_roms_dir(full); }
         { char self[1300]; fs_abs_path(argv[0], self, sizeof self); menu_set_exe_path(self); }
-        { const char *ov = getenv("GOLGO13_DATA"); char pd[1100]; snprintf(pd, sizeof pd, "%s%s", ov ? ov : plat_pref_dir(), ov ? "/" : ""); menu_init(exedir, pd); }
+        { const char *ov = plat_data_override(); char pd[1100]; snprintf(pd, sizeof pd, "%s%s", ov ? ov : plat_pref_dir(), ov ? "/" : ""); menu_init(exedir, pd); }
         menu_apply_options(); menu_set_ui_lang(lang && *lang ? lang : g_opt_lang); if (g_opt[OPT_WIIMOTE]) want_wiimote = 1;
     }
     if (window && want_wiimote) plat_wiimote_enable();
     char userroms[1200];
-    { const char *ov = getenv("GOLGO13_DATA");                        /* override of the per-user data folder (tests, portable use) */
+    { const char *ov = plat_data_override();                        /* the data folder given by GOLGO13_DATA or RecompLauncher, else the per-user one */
       snprintf(userroms, sizeof userroms, "%s%sroms", ov ? ov : plat_pref_dir(), ov ? "/" : ""); }
     int gi = 0;
     if (game_opt) { gi = game_index(game_opt); if (gi < 0) { fprintf(stderr, "unknown game '%s'\n", game_opt); return 2; } }
@@ -481,7 +481,7 @@ int main(int argc, char **argv)
         if (plat_audio_init(88200)) G.audio_sink = plat_audio_push; else fprintf(stderr, "no audio device\n");
         static uint8_t buf[1024 * 512 * 4]; plat_input_t in; int w = 512, h = 480, restart_self = 0;
         uint64_t next = plat_time_us(), t_start = next;
-        char sess_dir[1300]; { const char *ov = getenv("GOLGO13_DATA"); snprintf(sess_dir, sizeof sess_dir, "%s%ssessions", ov ? ov : plat_pref_dir(), ov ? "/" : ""); }
+        char sess_dir[1300]; { const char *ov = plat_data_override(); snprintf(sess_dir, sizeof sess_dir, "%s%ssessions", ov ? ov : plat_pref_dir(), ov ? "/" : ""); }
         { translate_lang_t tl[2]; char tmp[32] = ""; if (!(lang && *lang) && !settings_load(tmp, sizeof tmp) && translate_list(g_dirp, g_nd, tl, 2) > 0) {
               if (menu_available()) { menu_ctx_fill(); g_lang_changed = 0; menu_options(&g_mctx, 4); if (!g_opt_lang[0]) { options_set_lang(g_lang[0] ? g_lang : "original"); options_flush(1); } if (g_lang_changed) machine_reset(); }
               else { const char *c = language_menu(); if (c) { apply_language(c); settings_save(); machine_reset(); } } } }

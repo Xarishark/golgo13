@@ -277,7 +277,7 @@ int plat_wiimote_pair(void) { return wiimote_pair(); }
 
 void plat_wiimote_enable(void)
 {
-    const char *ov = getenv("GOLGO13_DATA");                         /* wiimote.cal follows the same data folder override as settings.ini */
+    const char *ov = plat_data_override();                           /* wiimote.cal follows the same data folder as settings.ini */
     char p[1100]; snprintf(p, sizeof p, "%s%s", ov ? ov : plat_pref_dir(), ov ? "/" : "");
     wm_on = wiimote_start(p);
 }
@@ -297,6 +297,13 @@ void plat_choose(int folder)
     else SDL_ShowOpenFileDialog(dialog_cb, NULL, win, flt, 1, NULL, 0);
 }
 void plat_show_cursor(int show) { if (show) SDL_ShowCursor(); else SDL_HideCursor(); }
+/* the data folder when one is given: GOLGO13_DATA (set by the player, wins), else RECOMPLAUNCHER_DATA (the launcher's {data});
+   NULL means the usual per-user folder, plat_pref_dir(). Data already in the per-user folder is never copied or moved. */
+const char *plat_data_override(void)
+{
+    const char *ov = getenv("GOLGO13_DATA"); if (ov) return ov;
+    const char *rl = getenv("RECOMPLAUNCHER_DATA"); return rl && *rl ? rl : NULL;
+}
 const char *plat_pref_dir(void)
 {
     static char buf[1024]; static int done;
