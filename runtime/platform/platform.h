@@ -25,7 +25,6 @@ void     plat_present_text(const char *const *lines, int n);   /* text screen; l
 void     plat_show_cursor(int show);
 void     plat_choose(int folder);                           /* open a native file/folder dialog; result arrives in drop_path */
 const char *plat_pref_dir(void);                           /* per-user writable application data folder (with trailing separator) */
-const char *plat_data_override(void);                      /* GOLGO13_DATA, else RECOMPLAUNCHER_DATA, else NULL (then plat_pref_dir()); no trailing separator */
 void     plat_wiimote_enable(void);                         /* use a paired Wiimote + sensor bar as the gun (Windows) */
 int      plat_wiimote_pair(void);                           /* pair a Wiimote over Bluetooth without the OS dialog (Windows) */
 uint64_t plat_time_us(void);
