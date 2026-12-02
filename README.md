@@ -116,7 +116,7 @@ The in-app build runs `python tools/setup.py` for you; developers can run it dir
 
 ## Where things are looked for
 
-ROMs: `./roms`, then `roms/` next to the program, then your user data folder (`roms/<id>/` or `roms/<id>.zip`). Settings, calibration, recorded sessions and imported ROMs live in the per-user data folder (`GOLGO13_DATA` overrides it).
+ROMs: `./roms`, then `roms/` next to the program, then your user data folder (`roms/<id>/` or `roms/<id>.zip`). Settings, calibration, recorded sessions and imported ROMs live in the per-user data folder (`GOLGO13_DATA` overrides it). Started by RecompLauncher, the game keeps them in the launcher's data folder (`RECOMPLAUNCHER_DATA`, `recompdata` in the game's folder) instead; data from earlier starts without the launcher stays in the per-user folder and isn't moved, so move your saves (`settings.ini`, `lastgame.txt`, `wiimote.cal`) there by hand if you want them.
 
 ## Notes
 
