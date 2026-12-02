@@ -13,23 +13,11 @@
     "args": ["--roms", "{install}/roms"]
   },
   "config": [
-    {"format": "ini", "file": [
-      {"path": "{data}/settings.ini", "if": "{data}/.copied-from-golgo13-port"},
-      {"path": "{config}/golgo13-port/golgo13/settings.ini", "if": "{config}/golgo13-port/golgo13/settings.ini"},
-      {"path": "{local}/golgo13-port/golgo13/settings.ini"}
-    ]}
+    {"format": "ini", "file": [{"path": "{data}/settings.ini"}]}
   ],
-  "saves": [
-    "{data}/settings.ini", "{data}/lastgame.txt", "{data}/wiimote.cal",
-    "{local}/golgo13-port/golgo13/settings.ini", "{local}/golgo13-port/golgo13/lastgame.txt", "{local}/golgo13-port/golgo13/wiimote.cal",
-    "{config}/golgo13-port/golgo13/settings.ini", "{config}/golgo13-port/golgo13/lastgame.txt", "{config}/golgo13-port/golgo13/wiimote.cal"
-  ],
+  "saves": ["{data}/settings.ini", "{data}/lastgame.txt", "{data}/wiimote.cal"],
   "folders": {
-    "saves": [
-      {"path": "{data}", "if": "{data}/.copied-from-golgo13-port"},
-      {"path": "{config}/golgo13-port/golgo13", "if": "{config}/golgo13-port/golgo13"},
-      {"path": "{local}/golgo13-port/golgo13"}
-    ]
+    "saves": [{"path": "{data}"}]
   },
   "games": [
     {"id": "golgo13", "name": "Golgo 13", "args": ["--game", "golgo13"], "inputs": ["golgo13"]},
